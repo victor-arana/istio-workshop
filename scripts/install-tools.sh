@@ -48,7 +48,6 @@ if ! have istioctl; then
   tmp="$(mktemp -d)"
   (cd "$tmp" && curl -L https://istio.io/downloadIstio | ISTIO_VERSION="$ISTIO_VERSION" sh -)
   $SUDO install "$tmp/istio-$ISTIO_VERSION/bin/istioctl" /usr/local/bin/istioctl
-  rm -rf "$tmp"
 fi
 
 echo
