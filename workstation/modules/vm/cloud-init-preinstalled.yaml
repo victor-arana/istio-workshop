@@ -19,6 +19,6 @@ write_files:
       export TF_VAR_istio_version=${istio_version}
 runcmd:
   - sudo -u workshop -H git clone ${repo_url} /home/workshop/istio-workshop
-  - ISTIO_VERSION=${istio_version} bash /home/workshop/istio-workshop/scripts/install-tools.sh
+  - ISTIO_HOME=/opt/istio ISTIO_VERSION=${istio_version} bash /home/workshop/istio-workshop/scripts/install-tools.sh
   - echo 'source "$HOME/istio-workshop/labs/env.sh"' >> /home/workshop/.bashrc
   - touch /home/workshop/.workshop-ready && chown workshop:workshop /home/workshop/.workshop-ready

@@ -44,10 +44,17 @@ if ! have tofu; then
 fi
 
 echo "==> istioctl $ISTIO_VERSION"
+ISTIO_HOME="${ISTIO_HOME:-$HOME/.istio}"
+ISTIO_DIR="$ISTIO_HOME/istio-$ISTIO_VERSION"
+
+if [ ! -d "$ISTIO_DIR" ]; then
+  mkdir -p "$ISTIO_HOME"
+  (cd "$ISTIO_HOME" && curl -L https://istio.io/downloadIstio | ISTIO_VERSION="$ISTIO_VERSION" sh -)
+fi
+echo "    Istio release at $ISTIO_DIR"
+
 if ! have istioctl; then
-  tmp="$(mktemp -d)"
-  (cd "$tmp" && curl -L https://istio.io/downloadIstio | ISTIO_VERSION="$ISTIO_VERSION" sh -)
-  $SUDO install "$tmp/istio-$ISTIO_VERSION/bin/istioctl" /usr/local/bin/istioctl
+  $SUDO install "$ISTIO_DIR/bin/istioctl" /usr/local/bin/istioctl
 fi
 
 echo

@@ -28,6 +28,6 @@ runcmd:
   - sudo -u workshop -H git clone ${repo_url} /home/workshop/istio-workshop
   - sudo -u workshop -H git -C /home/workshop/istio-workshop config user.name "${attendee}"
   - sudo -u workshop -H git -C /home/workshop/istio-workshop config user.email "${attendee}@workshop.local"
-  - ISTIO_VERSION=${istio_version} bash /home/workshop/istio-workshop/scripts/install-tools.sh
+  - ISTIO_HOME=/opt/istio ISTIO_VERSION=${istio_version} bash /home/workshop/istio-workshop/scripts/install-tools.sh
   - echo 'source "$HOME/istio-workshop/labs/env.sh"' >> /home/workshop/.bashrc
   - touch /home/workshop/.workshop-ready && chown workshop:workshop /home/workshop/.workshop-ready
