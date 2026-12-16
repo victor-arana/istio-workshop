@@ -16,7 +16,7 @@ Bookinfo: `kubectl apply -f https://raw.githubusercontent.com/istio/istio/releas
 
 ```bash
 kind create cluster --name istio-ws
-helm repo add istio https://istio-release.storage.googleapis.com/charts && helm repo update
+helm repo add istio https://blob.istio.io/istio-release/charts && helm repo update
 helm install istio-base istio/base -n istio-system --create-namespace --version 1.32.0
 helm install istiod istio/istiod -n istio-system --version 1.32.0 --set profile=demo --wait
 helm install istio-ingress istio/gateway -n istio-system --version 1.32.0 --set profile=demo

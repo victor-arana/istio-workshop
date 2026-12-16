@@ -1,5 +1,5 @@
 locals {
-  istio_repo = "https://istio-release.storage.googleapis.com/charts"
+  istio_repo = "https://blob.istio.io/istio-release/charts"
   # Sample manifests (addons, Bookinfo) are versioned by Istio's minor release branch.
   istio_minor = join(".", slice(split(".", var.istio_version), 0, 2))
   samples_url = "https://raw.githubusercontent.com/istio/istio/release-${local.istio_minor}/samples"

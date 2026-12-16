@@ -15,7 +15,7 @@ Egress is open by default (`ALLOW_ANY`): the sidecar sends unknown destinations 
      --set meshConfig.outboundTrafficPolicy.mode=REGISTRY_ONLY
    kubectl -n bookinfo rollout restart deploy/curl
    ```
-   (`helm repo add istio https://istio-release.storage.googleapis.com/charts` first if needed.)
+   (`helm repo add istio https://blob.istio.io/istio-release/charts` first if needed.)
 4. Repeat the calls: `http://example.com` works, the other two fail (`000`/`502`), and the log shows `BlackHoleCluster`. `https://example.com` fails too: the ServiceEntry only lists port 80.
 5. Reload `http://$GW_IP/productpage` a few times: Bookinfo keeps working, because everything it calls is in the registry.
 
