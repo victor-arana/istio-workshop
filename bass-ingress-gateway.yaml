@@ -1,0 +1,36 @@
+apiVersion: networking.istio.io/v1
+kind: Gateway
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"networking.istio.io/v1","kind":"Gateway","metadata":{"annotations":{},"name":"baas-ingress","namespace":"istio-system"},"spec":{"selector":{"app":"istio-ingressgateway","istio":"ingressgateway"},"servers":[{"hosts":["*"],"port":{"name":"http","number":8080,"protocol":"HTTP"},"tls":{"httpsRedirect":true}},{"hosts":["*"],"port":{"name":"https","number":8443,"protocol":"HTTPS"},"tls":{"credentialName":"baas-ingress-gateway-tls","maxProtocolVersion":"TLSV1_3","minProtocolVersion":"TLSV1_2","mode":"SIMPLE"}}]}}
+  creationTimestamp: "2023-05-12T07:28:56Z"
+  generation: 2
+  name: baas-ingress
+  namespace: istio-system
+  resourceVersion: "1571180676"
+  uid: b53ef0f6-5dbc-4dc0-bdbf-6b79672a2d06
+spec:
+  selector:
+    app: istio-ingressgateway
+    istio: ingressgateway
+  servers:
+  - hosts:
+    - '*'
+    port:
+      name: http
+      number: 8080
+      protocol: HTTP
+    tls:
+      httpsRedirect: true
+  - hosts:
+    - '*'
+    port:
+      name: https
+      number: 8443
+      protocol: HTTPS
+    tls:
+      credentialName: baas-ingress-gateway-tls
+      maxProtocolVersion: TLSV1_3
+      minProtocolVersion: TLSV1_2
+      mode: SIMPLE

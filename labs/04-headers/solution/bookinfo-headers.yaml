@@ -1,12 +1,20 @@
 apiVersion: networking.istio.io/v1
 kind: VirtualService
-metadata: {name: edge, namespace: apps}
+metadata: {name: bookinfo, namespace: bookinfo}
 spec:
-  hosts: ["edge.workshop.example.com"]
-  gateways: ["istio-system/workshop"]
+  hosts: ["*"]
+  gateways: [bookinfo-gateway]
   http:
-    - route:
-        - destination: {host: edge.apps.svc.cluster.local, port: {number: 8080}}
+    - match:
+        - uri: {exact: /productpage}
+        - uri: {prefix: /static}
+        - uri: {exact: /login}
+        - uri: {exact: /logout}
+        - uri: {prefix: /api/v1/products}
+      route:
+        - destination:
+            host: productpage
+            port: {number: 9080}
       headers:
         request:
           set: {x-workshop-name: attendee-01}

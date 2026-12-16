@@ -1,6 +1,7 @@
+# Part A step 2: register example.com (plain HTTP)
 apiVersion: networking.istio.io/v1
 kind: ServiceEntry
-metadata: {name: example-com, namespace: apps}
+metadata: {name: example-com, namespace: bookinfo}
 spec:
   hosts: ["example.com"]
   location: MESH_EXTERNAL

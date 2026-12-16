@@ -1,8 +1,9 @@
 apiVersion: telemetry.istio.io/v1
 kind: Telemetry
-metadata: {name: edge-access-logs, namespace: apps}
+metadata: {name: productpage-logs, namespace: bookinfo}
 spec:
   selector:
-    matchLabels: {app: edge}
+    matchLabels: {app: productpage}
   accessLogging:
     - providers: [{name: envoy}]
+      disabled: true

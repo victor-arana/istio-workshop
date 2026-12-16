@@ -7,9 +7,8 @@ Helper scripts for the workshop. Run them from the repository root (`~/istio-wor
 | [`check-region.sh`](#check-regionsh) | Instructor, attendees | Anywhere with `az` | Checks a VM size and quota in a region |
 | [`start-vms.sh`](#start-vmssh) | Instructor | Your machine, with `az` | Starts the VMs the daily auto-shutdown switched off |
 | [`install-tools.sh`](#install-toolssh) | Attendees (bare VM) | Workshop VM | Installs the tools the workshop needs |
-| [`up.sh`](#upsh) | Attendees | Workshop VM | Creates your cluster, mesh and sample apps |
+| [`up.sh`](#upsh) | Attendees | Workshop VM | Creates your cluster, mesh, addons and Bookinfo |
 | [`down.sh`](#downsh) | Attendees | Workshop VM | Destroys your mesh and cluster |
-| [`certificates.sh`](#certificatessh) | Run by stack 2 | Workshop VM | Creates the certificates and secrets for the labs |
 | [`restore-egress.sh`](#restore-egresssh) | Attendees | Workshop VM | Undoes the egress lock-down from lab 7 |
 
 All scripts are plain Bash (`set -euo pipefail`). Make sure they are executable (`chmod +x scripts/*.sh`) if you copied the repository without file modes.
@@ -156,7 +155,7 @@ The exit code is `0` when everything is installed and `1` otherwise, so `--check
 
 ## up.sh
 
-Builds your whole environment in one go: it checks you are signed in, registers the Azure resource providers, creates your resource group and AKS cluster (stack 1), fetches the cluster credentials, then installs Istio, the gateway, Kiali, Prometheus, the namespaces and the sample apps (stack 2). It is lab 0, steps 2 to 4, in a single command. Expect 10 to 20 minutes.
+Builds your whole environment in one go: it checks you are signed in, registers the Azure resource providers, creates your resource group and AKS cluster (stack 1), fetches the cluster credentials, then installs Istio (demo profile), the gateways, Prometheus, Grafana, Kiali, Jaeger and Bookinfo (stack 2). It is lab 0, steps 2 to 4, in a single command. Expect 10 to 20 minutes.
 
 **Needs:** the tools installed, and you signed in to **your own** subscription first:
 
@@ -218,51 +217,6 @@ If the state is gone (the VM was recreated), delete the group directly: `az grou
 
 ---
 
-## certificates.sh
-
-Generates a small certificate authority and the certificates the labs need, and creates the Kubernetes secrets from them. Everything uses `example.com` names and expires in 30 days: nothing here is a real credential.
-
-Stack 2 runs it for you after creating the namespaces, so you normally never call it. It is also what you run to recreate the secrets by hand.
-
-**Creates**
-
-| Secret | Namespace | Used for |
-| --- | --- | --- |
-| `core-api-tls` | `external` | The mock core API's server certificate, key and the CA that must sign client certificates |
-| `core-api-client` | `apps` | The client certificate the sidecar presents to `core-api` (lab 6, `credentialName`) |
-| `tls-backend-cert` | `apps` | The certificate `tls-backend` serves itself (lab 5, TLS passthrough) |
-
-**Needs:** `openssl`, `kubectl` pointing at your cluster, and the `apps` and `external` namespaces to exist.
-
-**Usage**
-
-```bash
-scripts/certificates.sh
-CERT_DIR=/path/to/certs scripts/certificates.sh
-```
-
-| Variable | Default | Meaning |
-| --- | --- | --- |
-| `CERT_DIR` | `<repo>/.certs/local` | Where the certificate files are written. They are gitignored |
-
-**Examples**
-
-```bash
-# Recreate the secrets (the CA and certificates already in CERT_DIR are reused)
-scripts/certificates.sh
-
-# Start from a clean set of certificates
-rm -rf .certs && scripts/certificates.sh
-
-# Look at what was created
-kubectl -n external get secret core-api-tls
-kubectl -n apps get secret core-api-client tls-backend-cert
-```
-
-Lab 6 shows why the client certificate matters: with it `core-api` replies `"verified":"SUCCESS"`, and without it the call fails.
-
----
-
 ## restore-egress.sh
 
 Puts the mesh's outbound traffic policy back to `ALLOW_ANY` after lab 7, where you switched it to `REGISTRY_ONLY` to block calls to hosts without a `ServiceEntry`. Use it if you are locked out of external calls, or to reset before redoing the lab.
@@ -285,9 +239,9 @@ ISTIO_VERSION=1.32.0 scripts/restore-egress.sh
 ```bash
 $ scripts/restore-egress.sh
 ...
-Egress restored. Restart workloads in apps to pick it up immediately: kubectl -n apps rollout restart deploy
-$ kubectl -n apps rollout restart deploy
-$ kubectl -n apps exec deploy/client -c curl -- curl -s -o /dev/null -w '%{http_code}\n' https://www.example.org
+Egress restored. Restart workloads in bookinfo to pick it up immediately: kubectl -n bookinfo rollout restart deploy
+$ kubectl -n bookinfo rollout restart deploy
+$ kubectl -n bookinfo exec deploy/curl -- curl -s -o /dev/null -w '%{http_code}\n' https://www.example.org
 ```
 
 Note: lab 7 changes this setting with `helm upgrade`, outside OpenTofu. If you later run `tofu apply` in stack 2, it may report that change as drift.
@@ -301,7 +255,7 @@ For an attendee on a workshop VM:
 ```bash
 scripts/install-tools.sh       # bare VM only, once
 az login --use-device-code && az account set --subscription "<name or id>"
-scripts/up.sh                  # lab 0: cluster, mesh, apps
+scripts/up.sh                  # lab 0: cluster, mesh, Bookinfo
 source labs/env.sh
 # ... labs 1 to 8 ...
 scripts/restore-egress.sh      # only if you need to undo lab 7

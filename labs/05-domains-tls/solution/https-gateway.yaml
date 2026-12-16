@@ -1,0 +1,27 @@
+# Part A: HTTPS for bookinfo.example.net, and a redirect from HTTP
+apiVersion: networking.istio.io/v1
+kind: Gateway
+metadata: {name: bookinfo-https, namespace: istio-system}
+spec:
+  selector: {istio: ingress}
+  servers:
+    - port: {number: 443, name: https-bookinfo, protocol: HTTPS}
+      tls:
+        mode: SIMPLE
+        credentialName: bookinfo-credential   # secret in istio-system
+      hosts: ["bookinfo.example.net"]
+    - port: {number: 80, name: http-bookinfo-redirect, protocol: HTTP}
+      tls: {httpsRedirect: true}
+      hosts: ["bookinfo.example.net"]
+---
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata: {name: bookinfo-https, namespace: bookinfo}
+spec:
+  hosts: ["bookinfo.example.net"]
+  gateways: ["istio-system/bookinfo-https"]
+  http:
+    - route:
+        - destination:
+            host: productpage
+            port: {number: 9080}

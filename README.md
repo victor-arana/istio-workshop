@@ -11,10 +11,10 @@ istio-workshop/
 │   ├── preinstalled/  tools installed and repository cloned on first boot
 │   └── modules/vm/    code shared by both
 ├── stack-1-cluster/   ATTENDEE, on the VM: creates their AKS cluster in their own subscription
-├── stack-2-mesh/      ATTENDEE, on the VM: Istio (Helm), gateway, Kiali, Prometheus, sample apps, mock core API
+├── stack-2-mesh/      ATTENDEE, on the VM: Istio (Helm, demo profile), gateways, addons, Bookinfo
 ├── labs/              00-setup to 08-telemetry, each with YAML, a README and a solution/ folder
 ├── self-study/        routing, resilience, strict mTLS, ambient, and kind instructions
-└── scripts/           install-tools.sh, up.sh, down.sh, certificates.sh, restore-egress.sh (run on the VM)
+└── scripts/           install-tools.sh, up.sh, down.sh, restore-egress.sh (run on the VM)
 ```
 
 ## How it works
@@ -27,7 +27,7 @@ tofu apply (workstation/<variant>)
         │  (minimal VM only: attendee installs git, curl, az, kubectl, helm, tofu, istioctl)
         │  az login --use-device-code   ───────────►  attendee signs in
         │  tofu apply (stack-1-cluster) ───────────►  rg-istio-ws-<attendee> + AKS cluster
-        │  tofu apply (stack-2-mesh)    ───────────►  Istio, gateway, Kiali, Prometheus, apps
+        │  tofu apply (stack-2-mesh)    ───────────►  Istio, addons, Bookinfo
         └─ kubectl / istioctl / labs 1 to 8 against that cluster
 ```
 
@@ -144,7 +144,7 @@ Files on the VMs are deleted, so tell attendees to push anything worth keeping. 
 | Stack 2 can't read stack 1's state | Stack 1 isn't applied, or its `terraform.tfstate` is missing from `stack-1-cluster/` |
 | Stack 2 fails on `kubectl` or `openssl` | `kubectl` isn't pointing at the cluster (run `get_credentials` from stack 1), or the tools aren't installed |
 | Cluster creation fails with a provider or quota error | A resource provider isn't registered in the attendee's subscription (lab 0), or its vCPU quota in `aks_location` is short |
-| Pods in `apps` show 1/1 | The namespace label came after the pods: `kubectl -n apps rollout restart deploy` |
+| Pods in `bookinfo` show 1/1 | The namespace label came after the pods: `kubectl -n bookinfo rollout restart deploy` |
 | Gateway has no external IP | The load balancer is still provisioning. Wait, then `source ~/istio-workshop/labs/env.sh` |
 | `workstation` apply fails on `Microsoft.DevTestLab` or another resource provider | Registration needs rights on the subscription (Contributor or Owner). Register by hand: `az provider register --namespace Microsoft.DevTestLab` |
 

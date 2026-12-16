@@ -1,0 +1,12 @@
+# Mesh-wide tracing to the Jaeger addon (provider "jaeger" is defined in istiod's meshConfig).
+# Sampling at 100% is for the workshop only.
+apiVersion: telemetry.istio.io/v1
+kind: Telemetry
+metadata:
+  name: mesh-default
+  namespace: istio-system
+spec:
+  tracing:
+    - providers:
+        - name: jaeger
+      randomSamplingPercentage: 100

@@ -7,4 +7,4 @@ helm repo update >/dev/null
 helm upgrade istiod istio/istiod -n istio-system --version "$VERSION" \
   --reuse-values --set meshConfig.outboundTrafficPolicy.mode=ALLOW_ANY
 kubectl -n istio-system rollout status deploy/istiod
-echo "Egress restored. Restart workloads in apps to pick it up immediately: kubectl -n apps rollout restart deploy"
+echo "Egress restored. Restart workloads in bookinfo to pick it up immediately: kubectl -n bookinfo rollout restart deploy"

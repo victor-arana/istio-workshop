@@ -1,0 +1,15 @@
+# Part B: the same Gateway, now requiring a client certificate signed by the CA in ca.crt
+apiVersion: networking.istio.io/v1
+kind: Gateway
+metadata: {name: bookinfo-https, namespace: istio-system}
+spec:
+  selector: {istio: ingress}
+  servers:
+    - port: {number: 443, name: https-bookinfo, protocol: HTTPS}
+      tls:
+        mode: MUTUAL
+        credentialName: bookinfo-credential   # tls.key, tls.crt and ca.crt
+      hosts: ["bookinfo.example.net"]
+    - port: {number: 80, name: http-bookinfo-redirect, protocol: HTTP}
+      tls: {httpsRedirect: true}
+      hosts: ["bookinfo.example.net"]

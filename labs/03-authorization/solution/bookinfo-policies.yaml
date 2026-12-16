@@ -1,0 +1,61 @@
+# Part B
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata: {name: allow-nothing, namespace: bookinfo}
+spec: {}
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata: {name: productpage-viewer, namespace: bookinfo}
+spec:
+  selector:
+    matchLabels: {app: productpage}
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals: ["cluster.local/ns/istio-system/sa/istio-ingress"]
+      to:
+        - operation: {methods: ["GET"]}
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata: {name: details-viewer, namespace: bookinfo}
+spec:
+  selector:
+    matchLabels: {app: details}
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals: ["cluster.local/ns/bookinfo/sa/bookinfo-productpage"]
+      to:
+        - operation: {methods: ["GET"]}
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata: {name: reviews-viewer, namespace: bookinfo}
+spec:
+  selector:
+    matchLabels: {app: reviews}
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals: ["cluster.local/ns/bookinfo/sa/bookinfo-productpage"]
+      to:
+        - operation: {methods: ["GET"]}
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata: {name: ratings-viewer, namespace: bookinfo}
+spec:
+  selector:
+    matchLabels: {app: ratings}
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals: ["cluster.local/ns/bookinfo/sa/bookinfo-reviews"]
+      to:
+        - operation: {methods: ["GET"]}

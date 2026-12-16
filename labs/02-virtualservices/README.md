@@ -1,15 +1,37 @@
-# Lab 2: VirtualServices (30 min)
+# Lab 2: request routing (30 min)
 
-Domain: `workshop.example.com`. Test with a Host header, no DNS: `curl -H 'Host: edge.workshop.example.com' http://$GW_IP/`.
-The gateway is `istio-ingress` in `istio-system` (selector `istio: ingress`).
+This is the Istio docs' *Request routing* task. `reviews` has three versions behind one Service, so by default each page load hits a random one: no stars (v1), black stars (v2) or red stars (v3). Open `http://$GW_IP/productpage` and reload a few times.
 
-Start with `gateway.yaml`, then write the VirtualServices (answers in `solution/`).
+Count the versions from the VM with this helper:
 
-1. Apply `gateway.yaml` (a Gateway for `*.workshop.example.com` on port 80).
-2. Expose `edge` on `edge.workshop.example.com`.
-3. Expose `identity` on `identity.workshop.example.com`. The Service is called `identity-service`, not `identity`.
-4. Expose `portservice` on `port.workshop.example.com`. It listens on 8082.
-5. Split `app.workshop.example.com` by prefix: `/onboarding` -> `onboarding`, everything else -> `edge`.
+```bash
+rv() { for i in $(seq ${1:-20}); do
+  p=$(curl -s ${COOKIE:+-b $COOKIE} "http://$GW_IP/productpage")
+  case "$p" in *'color="black"'*) echo v2;; *'color="red"'*) echo v3;; *) echo v1;; esac
+done | sort | uniq -c; }
+rv
+```
 
-Checkpoint: each host returns its own service (look at the `hostname`/`os.hostname` field in the echo output), and each path prefix reaches the right service.
-Check with `istioctl analyze` and `istioctl proxy-config routes deploy/istio-ingress -n istio-system`.
+First look at what stack 2 created for the ingress:
+
+```bash
+kubectl -n bookinfo get gateway,virtualservice
+istioctl proxy-config routes deploy/istio-ingress -n istio-system
+```
+
+Then (answers in `solution/`):
+
+1. Complete `destination-rule.yaml`: subsets `v1`, `v2` and `v3` of `reviews`, by the pods' `version` label. Apply it.
+2. Write a VirtualService for `reviews` that sends everything to `v1`. `rv` shows 20 × v1.
+3. Add a rule: requests with header `end-user: jason` go to `v2`. `productpage` sets that header when you are signed in. Sign in as `jason` (any password) in the browser, or with curl:
+   ```bash
+   COOKIE=/tmp/jason.jar; curl -s -c $COOKIE -o /dev/null -d 'username=jason&passwd=x' http://$GW_IP/login
+   rv            # all v2
+   unset COOKIE; rv
+   ```
+4. Shift everyone else 50/50 between `v1` and `v3` with weights. `rv 40` shows roughly half and half, and `jason` still sees v2.
+
+Checkpoint: signed out, about half the pages show red stars and half none; signed in as `jason`, every page shows black stars.
+Check with `istioctl analyze -n bookinfo` and `istioctl proxy-config routes deploy/productpage-v1 -n bookinfo --name 9080 -o json | grep -A3 weight`.
+
+Leave the last VirtualService in place: lab 8 shows the split in Kiali and Prometheus.

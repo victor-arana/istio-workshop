@@ -88,12 +88,12 @@ kubectl get nodes
 
 If this fails with an authorization error, check that you are signed in to the right subscription (`az account show`).
 
-## 4. Install the mesh and the sample apps (stack 2)
+## 4. Install the mesh and Bookinfo (stack 2)
 
 ```bash
 cd ../stack-2-mesh
 tofu init
-tofu apply         # Istio via Helm, ingress gateway, Kiali, Prometheus, namespaces, sample apps
+tofu apply         # Istio (demo profile) via Helm, gateways, Prometheus, Grafana, Kiali, Jaeger, Bookinfo
 ```
 
 `scripts/up.sh` does steps 2 to 4 in one go if you'd rather not type them (sign in first).
@@ -104,13 +104,15 @@ tofu apply         # Istio via Helm, ingress gateway, Kiali, Prometheus, namespa
 source ~/istio-workshop/labs/env.sh     # sets GW_IP and MY_IP
 kubectl get nodes
 istioctl version
-kubectl -n istio-system get pods        # istiod, istio-ingress, kiali, prometheus
-kubectl get ns --show-labels            # apps has istio-injection=enabled
+kubectl -n istio-system get pods        # istiod, istio-ingress, istio-egress, prometheus, grafana, kiali, jaeger
+kubectl -n bookinfo get pods            # each pod 2/2: the app and its sidecar
+curl -s http://$GW_IP/productpage | grep -o "<title>.*</title>"   # Simple Bookstore App
+kubectl get ns --show-labels            # bookinfo has istio-injection=enabled
 echo $GW_IP
 ```
 
-Checkpoint: nodes are `Ready`, `istioctl version` shows client and control plane at 1.32.0, and `GW_IP` shows an address.
+Checkpoint: nodes are `Ready`, `istioctl version` shows client and control plane at 1.32.0, `GW_IP` shows an address, and `http://$GW_IP/productpage` returns the Bookinfo page.
 
-Kiali: on the VM run `kubectl port-forward svc/kiali 20001:20001 -n istio-system`, and connect from your computer with `ssh -L 20001:localhost:20001 workshop@<vm-ip>`, then open http://localhost:20001.
+Dashboards: on the VM run `istioctl dashboard kiali --browser=false` (or `grafana` on 3000, `prometheus` on 9090, `jaeger` on 16686), connect from your computer with `ssh -L 20001:localhost:20001 workshop@<vm-ip>`, then open http://localhost:20001. Send some traffic to Bookinfo first so the graphs have data.
 
 At the end of the session, **you** remove your cluster: `scripts/down.sh` (or `tofu destroy` in stack 2, then stack 1), then `az logout`. It is in your subscription, so it keeps costing you until it is deleted, and the instructor's cleanup of the VM can't remove it. Do this before the instructor destroys the VMs: the OpenTofu state lives on the VM.

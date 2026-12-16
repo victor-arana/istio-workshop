@@ -4,8 +4,14 @@ variable "istio_version" {
   default     = "1.32.0"
 }
 
-variable "workshop_domain" {
-  description = "Fake domain for Host headers and manifests"
+variable "istio_profile" {
+  description = "Helm chart profile for istiod and the gateways (the docs' getting-started install uses demo)"
   type        = string
-  default     = "workshop.example.com"
+  default     = "demo"
+}
+
+variable "install_egress_gateway" {
+  description = "Install an egress gateway (istio-egress, ClusterIP), as the demo profile does"
+  type        = bool
+  default     = true
 }

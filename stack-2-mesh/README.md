@@ -1,14 +1,15 @@
-# Stack 2: Istio, gateway, addons, sample apps
+# Stack 2: Istio, gateways, addons, Bookinfo
 
-**Run by each attendee, on their workshop VM, after stack 1.** Installs upstream Istio on your cluster with Helm, then Kiali, Prometheus, the namespaces, the sample apps and the mock core API.
+**Run by each attendee, on their workshop VM, after stack 1.** Installs upstream Istio on your cluster with Helm using the **demo profile** (what the Istio docs' getting-started guide installs with `istioctl install --set profile=demo`), the observability addons (Prometheus, Grafana, Kiali, Jaeger) and Bookinfo, the sample application that ships with Istio. Nothing else is deployed.
 
 ## What it installs
 
-- Helm releases at `istio_version` (default 1.32.0): `base`, `istiod` and `gateway` (as `istio-ingress`, a public LoadBalancer with `externalTrafficPolicy: Local`) in `istio-system`.
-- Kiali and Prometheus from the Istio sample addons for the matching release branch (`kubectl apply`).
-- Namespace `apps` (labelled `istio-injection=enabled`) and `external` (no injection).
-- Certificates and secrets from `scripts/certificates.sh` (uses `openssl` and `kubectl`).
-- The services in `labs/apps/`: `edge`, `identity`, `portservice`, `onboarding`, `tls-backend`, `client`, and the mock `core-api` in `external`.
+- Helm releases at `istio_version` (default 1.32.0), all with `profile=demo`, in `istio-system`: `base`, `istiod`, `gateway` as `istio-ingress` (a public LoadBalancer with `externalTrafficPolicy: Local`, selector `istio: ingress`), and `gateway` as `istio-egress` (ClusterIP).
+  - It installs with Helm rather than `istioctl install` so lab 7 (`helm upgrade istiod --reuse-values`) keeps working. The ingress is therefore `istio-ingress`, not the docs' `istio-ingressgateway`.
+  - As in the demo profile, every proxy writes access logs to stdout (`kubectl -n bookinfo logs deploy/productpage-v1 -c istio-proxy`).
+- The sample addons for the matching release branch (`samples/addons`): Prometheus, Grafana, Kiali and Jaeger.
+- Tracing: istiod gets a `jaeger` extension provider (OTLP to `jaeger-collector.istio-system:4317`), and `manifests/tracing.yaml` (a mesh-wide Telemetry resource) samples 100% of requests.
+- Bookinfo (`samples/bookinfo/platform/kube/bookinfo.yaml`) in namespace `bookinfo` (labelled `istio-injection=enabled`). It is exposed through `manifests/bookinfo-gateway.yaml`, the docs' `bookinfo-gateway.yaml` retargeted at `istio: ingress`, at `http://<gateway-ip>/productpage`.
 
 ## Prerequisites
 
@@ -28,11 +29,29 @@ tofu apply
 | Variable | Default | Notes |
 | --- | --- | --- |
 | `istio_version` | `1.32.0` | Exported as `TF_VAR_istio_version`. Must match `istioctl`, the docs and the sample manifests |
-| `workshop_domain` | `workshop.example.com` | Fake domain for Host headers |
+| `istio_profile` | `demo` | Helm chart profile for istiod and the gateways |
+| `install_egress_gateway` | `true` | Install `istio-egress` |
 
-## Reset your labs
+## After apply
 
-Destroying and re-applying this stack returns the mesh and sample apps to a clean state without recreating the cluster:
+```bash
+tofu output bookinfo_url          # open it in your browser (or curl it from the VM)
+for i in $(seq 1 100); do curl -s -o /dev/null "$(tofu output -raw bookinfo_url)"; done   # traffic for the dashboards
+tofu output dashboards
+```
+
+Dashboards run on the VM; tunnel the port from your computer, for example Kiali:
+
+```bash
+istioctl dashboard kiali --browser=false            # on the VM: http://localhost:20001
+ssh -L 20001:localhost:20001 workshop@<vm-ip>       # on your computer, then open http://localhost:20001
+```
+
+Grafana is on 3000, Prometheus on 9090 and Jaeger on 16686. To tunnel them all at once: `ssh -L 20001:localhost:20001 -L 3000:localhost:3000 -L 9090:localhost:9090 -L 16686:localhost:16686 workshop@<vm-ip>`.
+
+## Reset
+
+Destroying and re-applying this stack returns the mesh and Bookinfo to a clean state without recreating the cluster:
 
 ```bash
 tofu destroy && tofu apply

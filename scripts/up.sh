@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Run on the workshop VM, after `az login` (lab 0 step 1). Creates your AKS cluster in YOUR
-# subscription (stack 1), fetches credentials, then installs the mesh and sample apps (stack 2).
+# subscription (stack 1), fetches credentials, then installs the mesh, addons and Bookinfo (stack 2).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 

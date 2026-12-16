@@ -12,5 +12,9 @@ else
   echo "No cluster yet: follow lab 0 to create yours."
   export GW_IP=""
 fi
+# Istio's sample manifests (curl, Bookinfo, addons) for the installed minor release.
+_iv="${ISTIO_VERSION:-1.32.0}"
+export ISTIO_SAMPLES="https://raw.githubusercontent.com/istio/istio/release-${_iv%.*}/samples"
+unset _iv
 export MY_IP="$(curl -s --max-time 5 https://ifconfig.me || true)"   # this VM's public IP, for lab 3
 echo "GW_IP=$GW_IP  MY_IP=$MY_IP"

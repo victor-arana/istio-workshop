@@ -1,5 +1,5 @@
-The `envoy` provider writes logs to the proxy's stdout, which needs `meshConfig.accessLogFile=/dev/stdout` in 1.32 for the provider to emit lines in some versions;
-OpenTofu leaves it unset on purpose, so logging is per workload via Telemetry. If no lines appear, check `istioctl proxy-config bootstrap`.
+Access logs are on for every proxy (stack 2 uses the demo profile, `meshConfig.accessLogFile=/dev/stdout`), so there is nothing to enable.
 
-Allow-list ServiceEntries are in `../../06-egress-mtls/solution/`.
-Locking down: see the helm command in the lab README.
+To allow `https://example.com` under `REGISTRY_ONLY`, add a port to the ServiceEntry from lab 6, for example `{number: 443, name: https, protocol: TLS}`.
+
+The ServiceEntries are in `../../06-egress-mtls/solution/`. Locking down: see the helm command in the lab README. Undo: `scripts/restore-egress.sh`.
